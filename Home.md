@@ -1,3 +1,8 @@
+# Online version
+Current version is available at <https://www.lri.fr/~zinenko/iscc>
+
+Sources for this version may be [downloaded](https://www.lri.fr/~zinenko/iscc.tar.gz).  The frontend uses Ajax so it must be put on a webserver to run properly.
+
 # Building iscc to Javascript
 
 ## Software requirements
