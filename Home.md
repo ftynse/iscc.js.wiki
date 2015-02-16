@@ -266,11 +266,46 @@ Create configuration script and run it, make sure it points to the location of w
 
 `$ emmake make`
 
-Install it for future use.
-
-`$ make install`
-
 ## Building barvinok
 
+Modify the autoconf so that it does not try to link binaries to GMP and NTL.
+
+```diff
+diff --git a/configure.ac b/configure.ac
+index b917f32..d2cf741 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -80,7 +80,7 @@ poly_cv_gmpfatal="no"
+ AC_CHECK_HEADER(gmp.h,
+        [AC_CHECK_LIB(gmp,main,
+            [],
+-           [poly_cv_gmpfatal="yes"])],
++           [poly_cv_gmpfatal="no"])],
+        [poly_cv_gmpfatal="yes"])
+ if test "$poly_cv_gmpfatal" = "yes"; then
+        AC_MSG_ERROR([GMP not found])
+@@ -224,7 +224,7 @@ AC_EGREP_CPP(yes, [
+     ],:,AC_MSG_ERROR(ntl not compiled with gmp support))
+ AC_LANG_POP
+ 
+-AC_CHECK_LIB(ntl, main,[],[bv_no_ntl=true])
++#AC_CHECK_LIB(ntl, main,[],[bv_no_ntl=true])
+ if test "$bv_no_ntl" = "true"; then
+     AC_MSG_ERROR(Need ntl)
+ fi
+```
+
+Configure and build barvinok, make sure ntl and gmp options point to where the JavaScript versions of the respective libraries were *installed*.
+
+`$ emconfigure ./configure --with-ntl=$HOME/jsusr --without-zsolve --with-isl=build --with-isl-builddir=$HOME/build/js-isl --with-gmp-prefix=$HOME/jsusr --with-polylib=build --with-polylib-builddir=$HOME/build/polylib`
+
+`emmake make`
 
 ## Linking iscc
+By default emscripten does not generate code but concatenates LLVM bytecode for modules.  Therefore, a generated "binary" iscc is not compilable by itself.  Create a symlink to tell emscripten it deals with byte code and link it against all required libraries.  Pay attention to the fact that isl and polylib were not installed locally and use their build directories.
+
+`$ ln -s iscc.o iscc.bc`
+
+`$ em++ -O2 iscc.bc ~/build/isl/.libs/libisl.a ~/build/polylib/.libs/libpolylibgmp.a ~/jsusr/lib/libntl.a ~/jsusr/lib/libgmp.a -o iscc.html`
+
+iscc is now compiled.
