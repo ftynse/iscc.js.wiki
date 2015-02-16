@@ -12,6 +12,9 @@ Sources for this version may be [downloaded](https://www.lri.fr/~zinenko/iscc.ta
 ## Library requirements
 - [GMP 6.0.0a](https://gmplib.org/download/gmp/gmp-6.0.0a.tar.bz2)
 - [NTL 5.5.2](http://www.shoup.net/ntl/ntl-5.5.2.tar.gz)
+- isl 0.14 [git:0698f843](http://repo.or.cz/w/isl.git/snapshot/0698f8436c523ecc742b13a9b3aa337cc2421fa2.tar.gz)
+- PolyLib [git:52d9e6d1](http://repo.or.cz/w/polylib.git/snapshot/52d9e6d1bdea35f7c26d11d8a3b23fca81c36874.tar.gz)
+- barvinok [git:7853b940](http://repo.or.cz/w/barvinok.git/snapshot/7853b940c81edddf971d10173d4d59b9dc539ead.tar.gz)
 
 ## Building GMP
 For an unknown reason, gmp library built on a x86_64 machine loops indefinitely in multiple `mpz_*` functions.  It is mandatory to compile everything in a 32bit (virtual) machine.
