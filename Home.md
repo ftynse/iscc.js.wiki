@@ -169,7 +169,7 @@ Modify the generated `makefile` to disable profiling and use different compilers
 
 ```
 
-Build NTL
+Build NTL, calling emmake is useless in this case
 
 `$ make`
 
@@ -177,8 +177,100 @@ If everything was configured correctly, NTL will be able to build.  If it does n
 
 ## Building isl
 
+Building isl is straightforward.  Get the same version that is used for barvinok release, 0.14 (git `0698f8436c523ecc742b13a9b3aa337cc2421fa2`) as of time of writing.  Configure it to build with emscripten, use GMP build option and point it to the directory where you built JavaScript GMP.
+
+`$ emconfigure ./configure --with-gmp=build --with-gmp-builddir=$HOME/build/js-gmp-6.0.0`
+
+`$ emmake make`
+
 ## Building PolyLib
 
+Barvinok uses an intermediate version of PolyLib (git `52d9e6d1bdea35f7c26d11d8a3b23fca81c36874`) that does not compile with clang frontend of the emscripten 1.29.  Download this version and patch problematic file as follows.
+```diff
+diff --git a/applications/testCompressParms.c b/applications/testCompressParms.c
+index 41f1a25..45929ca 100644
+--- a/applications/testCompressParms.c
++++ b/applications/testCompressParms.c
+@@ -45,23 +45,6 @@
+ const char *origNames[] =
+        {"n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"};
+ 
+-int main(int argc, char ** argv) {
+-  int isOk = 0;
+-  Matrix * A, * B;
+-  if (argc>1) {
+-    printf("Warning: No arguments taken into account: testing"
+-          "remove_parm_eqs().\n");
+-  }
+-
+-  A = Matrix_Read();
+-  B = Matrix_Read();
+-  TEST( test_Constraints_Remove_parm_eqs(A, B) )
+-  TEST( test_Polyhedron_Remove_parm_eqs(A, B) )
+-  TEST( test_Constraints_fullDimensionize(A, B, 4) )
+-  Matrix_Free(A);
+-  Matrix_Free(B);
+-  return (1-isOk);
+-}
+ 
+ 
+ /** extracts the equalities involving the parameters only, try to introduce
+@@ -416,3 +399,22 @@ int test_Constraints_fullDimensionize(Matrix * A, Matrix * B,
+   Enumeration_Free(fullEP);
+   return isOk;
+ } /* test_Constraints_fullDimensionize */
++
++
++int main(int argc, char ** argv) {
++  int isOk = 0;
++  Matrix * A, * B;
++  if (argc>1) {
++    printf("Warning: No arguments taken into account: testing"
++          "remove_parm_eqs().\n");
++  }
++
++  A = Matrix_Read();
++  B = Matrix_Read();
++  TEST( test_Constraints_Remove_parm_eqs(A, B) )
++  TEST( test_Polyhedron_Remove_parm_eqs(A, B) )
++  TEST( test_Constraints_fullDimensionize(A, B, 4) )
++  Matrix_Free(A);
++  Matrix_Free(B);
++  return (1-isOk);
++}
+```
+
+Modify autoconf script so that it does not try to link a binary to the GMP library as a presence check.
+
+```diff
+diff --git a/configure.in b/configure.in
+index cb9aa0c..75096a5 100644
+--- a/configure.in
++++ b/configure.in
+@@ -171,7 +171,7 @@ else
+        AC_CHECK_HEADER(gmp.h,
+                [AC_CHECK_LIB(gmp,main,
+                    [poly_cv_gmpfatal="no"],
+-                   [poly_cv_gmpfatal="yes"])],
++                   [poly_cv_gmpfatal="no"])],
+                [poly_cv_gmpfatal="yes"])
+        if test "$poly_cv_gmpfatal" = "yes"; then
+                AC_MSG_ERROR([GMP not found])
+```
+
+Create configuration script and run it, make sure it points to the location of where the *JavaScript* GMP library was *installed*.
+
+`$ ./autogen.sh`
+
+`$ emconfigure ./configure  --disable-int-lib --disable-longint-lib --disable-longlongint-lib --with-libgmp=$HOME/jsusr --prefix=$HOME/jsusr`
+
+`$ emmake make`
+
+Install it for future use.
+
+`$ make install`
+
 ## Building barvinok
+
 
 ## Linking iscc
